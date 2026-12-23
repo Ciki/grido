@@ -23,7 +23,7 @@ abstract class BaseExport extends Component implements Response
 {
 	public const string ID = 'export';
 
-	/** @type string */
+	/** @var string */
 	public const string ENCODING_UTF8 = 'UTF-8';
 	public const string ENCODING_UTF16LE = 'UTF-16LE';
 
@@ -47,7 +47,7 @@ abstract class BaseExport extends Component implements Response
 	public function __construct(
 		?string $label,
 		private readonly ?string $filename = null,
-		array $options = []
+		array $options = [],
 	) {
 		$allowedEncoding = [
 			self::ENCODING_UTF8,

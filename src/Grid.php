@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Grido;
 
-use Override;
 use Grido\Components\Actions\Action;
 use Grido\Components\Button;
 use Grido\Components\Columns\Column;
@@ -28,8 +27,8 @@ use Latte\Essential\TranslatorExtension;
 use Nette\Application\Attributes\Persistent;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
-// use Nette\Bridges\ApplicationLatte\Template;
 use Nette\Bridges\ApplicationLatte\DefaultTemplate;
+// use Nette\Bridges\ApplicationLatte\Template;
 use Nette\ComponentModel\IContainer;
 use Nette\Database\Table\IRow;
 use Nette\Database\Table\Selection;
@@ -38,6 +37,7 @@ use Nette\Http\SessionSection;
 use Nette\InvalidArgumentException;
 use Nette\Localization\Translator;
 use Nette\Utils\Html;
+use Override;
 use Symfony\Component\PropertyAccess\PropertyAccessor;
 
 /**
@@ -66,7 +66,7 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
  * @method void onFetchData(Grid $grid)
  * @method DefaultTemplate getTemplate()
  */
-/*final*/ class Grid extends Container
+/* final */ class Grid extends Container
 {
 	/*	 * *** DEFAULTS *** */
 	public const string BUTTONS = 'buttons';
@@ -90,8 +90,8 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 	// event for modifying data
 	public array $onFetchData;
 
-	/** @var callable($row, Html $tr): Html */
-	protected /*callable*/ $rowCallback;
+	/** @var ?callable(mixed $row, Html $tr): Html */
+	protected $rowCallback;
 
 	protected ?Html $tablePrototype = null;
 
@@ -306,8 +306,6 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 	}
 
 
-	/*	 * ******************************************************************************************* */
-
 	public function getCount(): int
 	{
 		if ($this->count === null) {
@@ -447,7 +445,7 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 
 		return $session->isStarted() ?
 			$session->getSection(
-				$this->rememberStateSectionName ?: ($presenter->getName() . ':' . $this->getUniqueId())
+				$this->rememberStateSectionName ?: ($presenter->getName() . ':' . $this->getUniqueId()),
 			)
 			: null;
 	}
@@ -552,7 +550,7 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 		if ($this->propertyAccessor === null) {
 			$this->propertyAccessor = new PropertyAccessor(
 				PropertyAccessor::MAGIC_CALL | PropertyAccessor::MAGIC_GET | PropertyAccessor::MAGIC_SET,
-				PropertyAccessor::THROW_ON_INVALID_INDEX | PropertyAccessor::THROW_ON_INVALID_PROPERTY_PATH
+				PropertyAccessor::THROW_ON_INVALID_INDEX | PropertyAccessor::THROW_ON_INVALID_PROPERTY_PATH,
 			);
 		}
 
@@ -605,9 +603,6 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 	}
 
 
-	/*	 * ******************************************************************************************* */
-
-
 	/**
 	 * Loads state informations.
 	 * @internal
@@ -615,7 +610,7 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 	#[Override]
 	public function loadState(array $params): void
 	{
-		//loads state from session
+		// loads state from session
 		$session = $this->getRememberSession();
 		if ($session && $this->getPresenter()->isSignalReceiver($this)) {
 			$session->remove();
@@ -747,9 +742,6 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 	}
 
 
-	/*	 * ******************************************************************************************* */
-
-
 	/**
 	 * @internal
 	 */
@@ -801,17 +793,17 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 			$tpl->add('columns', $this->getComponent(Column::ID)->getComponents());
 			$tpl->add(
 				'actions',
-				$this->hasActions() ? $this->getComponent(Action::ID)->getComponents() : []
+				$this->hasActions() ? $this->getComponent(Action::ID)->getComponents() : [],
 			);
 
 			$tpl->add(
 				'buttons',
-				$this->hasButtons() ? $this->getComponent(Button::ID)->getComponents() : []
+				$this->hasButtons() ? $this->getComponent(Button::ID)->getComponents() : [],
 			);
 
 			$tpl->add(
 				'formFilters',
-				$this->hasFilters() ? $form->getComponent(Filter::ID)->getComponents() : []
+				$this->hasFilters() ? $form->getComponent(Filter::ID)->getComponents() : [],
 			);
 
 			$form['count']->setValue($this->getPerPage());

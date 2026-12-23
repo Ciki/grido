@@ -32,7 +32,6 @@ use Grido\Components\Filters\Filter;
 use Grido\Components\Filters\Select;
 use Grido\Grid;
 use Grido\Helpers;
-use Iterator;
 use Nette\Forms\Control;
 
 /**
@@ -119,9 +118,6 @@ abstract class Container extends \Nette\Application\UI\Control
 			? $this->getComponent(Button::ID)->getComponent($name, $need)
 			: null;
 	}
-
-
-	/**********************************************************************************************/
 
 
 	/**
@@ -223,8 +219,6 @@ abstract class Container extends \Nette\Application\UI\Control
 	}
 
 
-	/**********************************************************************************************/
-
 	public function addColumnText(string $name, string $label): Text
 	{
 		return new Text($this, $name, $label);
@@ -254,13 +248,11 @@ abstract class Container extends \Nette\Application\UI\Control
 		string $label,
 		int $decimals = 0,
 		?string $decPoint = null,
-		?string $thousandsSep = null
+		?string $thousandsSep = null,
 	): Number {
 		return new Number($this, $name, $label, $decimals, $decPoint, $thousandsSep);
 	}
 
-
-	/**********************************************************************************************/
 
 	public function addFilterText(string $name, string $label): Filters\Text
 	{
@@ -304,8 +296,6 @@ abstract class Container extends \Nette\Application\UI\Control
 	}
 
 
-	/**********************************************************************************************/
-
 	public function addActionHref(string $name, string $label, ?string $destination = null, array $arguments = []): Href
 	{
 		return new Href($this, $name, $label, $destination, $arguments);
@@ -317,8 +307,6 @@ abstract class Container extends \Nette\Application\UI\Control
 		return new Event($this, $name, $label, $onClick);
 	}
 
-
-	/**********************************************************************************************/
 
 	public function setOperation(array $operations, callable $onSubmit): Operation
 	{
@@ -361,7 +349,7 @@ abstract class Container extends \Nette\Application\UI\Control
 	/**
 	 * Sets all columns as editable.
 	 * First parameter is optional and is for implementation of method for saving modified data.
-	 * @param ?callback $callback function($id, $newValue, $oldValue, Editable $column) {}
+	 * @param ?callable $callback function($id, $newValue, $oldValue, Editable $column) {}
 	 */
 	public function setEditableColumns(?callable $callback = null): static
 	{

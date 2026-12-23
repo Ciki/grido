@@ -16,6 +16,4 @@ namespace Grido;
 /**
  * Exception.
  */
-final class Exception extends \Exception
-{
-}
+final class Exception extends \Exception {}

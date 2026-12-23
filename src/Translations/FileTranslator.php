@@ -29,7 +29,7 @@ final class FileTranslator implements Translator
 
 	public function __construct(string $lang = 'en', array $translations = [])
 	{
-		$translations = $translations + $this->getTranslationsFromFile($lang);
+		$translations += $this->getTranslationsFromFile($lang);
 		$this->translations = $translations;
 	}
 
@@ -50,7 +50,7 @@ final class FileTranslator implements Translator
 			throw new Exception("Translations for language '{$lang}' not found.");
 		}
 
-		return include($filename);
+		return include $filename;
 	}
 
 

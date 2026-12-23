@@ -27,6 +27,7 @@ use Nette\SmartObject;
 final class Condition
 {
 	use SmartObject;
+
 	public const string OPERATOR_OR = 'OR';
 	public const string OPERATOR_AND = 'AND';
 
@@ -91,8 +92,6 @@ final class Condition
 	}
 
 
-	/**********************************************************************************************/
-
 	public function getColumn(): array
 	{
 		return $this->column;
@@ -149,9 +148,6 @@ final class Condition
 	}
 
 
-	/**********************************************************************************************/
-
-
 	/**
 	 * Returns true if $item is Condition:OPERATOR_AND or Condition:OPERATOR_OR else false.
 	 */
@@ -198,9 +194,6 @@ final class Condition
 	}
 
 
-	/**********************************************************************************************/
-
-
 	/**
 	 * @param string $prefix - column prefix
 	 * @param string $suffix - column suffix
@@ -210,7 +203,7 @@ final class Condition
 	public function __toArray(
 		?string $prefix = null,
 		?string $suffix = null,
-		bool $brackets = true
+		bool $brackets = true,
 	): array {
 		$condition = [];
 		$addBrackets = $brackets && count($this->column) > 1;

@@ -65,8 +65,6 @@ final class Paginator extends \Nette\Utils\Paginator
 	}
 
 
-	/*	 * ******************************************************************************************* */
-
 	public function getPage(): int
 	{
 		if ($this->page === null) {
@@ -82,7 +80,7 @@ final class Paginator extends \Nette\Utils\Paginator
 		if (empty($this->steps)) {
 			$arr = range(
 				max($this->getFirstPage(), $this->getPage() - $this->stepRange),
-				min($this->getLastPage(), $this->getPage() + $this->stepRange)
+				min($this->getLastPage(), $this->getPage() + $this->stepRange),
 			);
 
 			$quotient = ($this->getPageCount() - 1) / $this->stepCount;

@@ -13,10 +13,10 @@ declare(strict_types=1);
 
 namespace Grido\Components\Actions;
 
-use Override;
 use Grido\Exception;
 use Grido\Grid;
 use Nette\Utils\Html;
+use Override;
 
 /**
  * Event action.
@@ -25,7 +25,7 @@ use Nette\Utils\Html;
  */
 final class Event extends Action
 {
-	/** @var callable function($id, Event $event) */
+	/** @var callable(mixed $id, Event $event): mixed */
 	private $onClick;
 
 
@@ -64,9 +64,6 @@ final class Event extends Action
 	}
 
 
-	/**********************************************************************************************/
-
-
 	/**
 	 * @internal
 	 */
@@ -80,9 +77,6 @@ final class Event extends Action
 
 		return $element;
 	}
-
-
-	/**********************************************************************************************/
 
 
 	/**

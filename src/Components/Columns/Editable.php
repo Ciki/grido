@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Grido\Components\Columns;
 
-use Override;
 use Grido\DataSources\Model;
 use Grido\Exception;
 use Grido\Grid;
@@ -22,6 +21,7 @@ use Nette\Application\Responses\TextResponse;
 use Nette\Forms\Control;
 use Nette\Forms\Controls\TextInput;
 use Nette\Utils\Html;
+use Override;
 
 /**
  * An inline editable column.
@@ -42,14 +42,15 @@ abstract class Editable extends Column
 	// Custom control for inline editing
 	protected ?Control $editableControl = null;
 
-    /** @var ?callable for custom handling with edited data; function($id, $newValue, $oldValue, Editable $column) {} */
-    protected $editableCallback = null;
+	/** @var ?callable(mixed $id, mixed $newValue, mixed $oldValue, Editable $column): mixed for custom handling with edited data */
+	protected $editableCallback = null;
 
-    /** @var ?callable for custom value; function($row, Columns\Editable $column) {} */
-    protected $editableValueCallback = null;
+	/** @var ?callable(mixed $row, Editable $column): mixed for custom value */
+	protected $editableValueCallback = null;
 
-    /** @var ?callable for getting row; function($row, Columns\Editable $column) {} */
-    protected $editableRowCallback = null;
+	/** @var ?callable(mixed $id, Editable $column): mixed for getting row */
+	protected $editableRowCallback = null;
+
 
 	/**
 	 * @param ?callable $callback function($id, $newValue, $oldValue, Columns\Editable $column) {}
@@ -130,7 +131,7 @@ abstract class Editable extends Column
 	protected function setClientSideOptions(): void
 	{
 		$options = $this->grid->getClientSideOptions();
-		if (!isset($options['editable'])) { //only once
+		if (!isset($options['editable'])) { // only once
 			$this->grid->setClientSideOptions([
 				'editable' => true,
 			]);
@@ -142,7 +143,7 @@ abstract class Editable extends Column
 
 					$colDb = $column->getColumn();
 					$colName = $column->getName();
-					$isMissing = fn (string $method): bool => $grid->model instanceof Model
+					$isMissing = fn(string $method): bool => $grid->model instanceof Model
 						? !method_exists($grid->model->dataSource, $method)
 						: true;
 
@@ -161,9 +162,6 @@ abstract class Editable extends Column
 			};
 		}
 	}
-
-
-	/**********************************************************************************************/
 
 
 	/**
@@ -261,9 +259,6 @@ abstract class Editable extends Column
 	{
 		return $this->editableDisabled;
 	}
-
-
-	/**********************************************************************************************/
 
 
 	/**

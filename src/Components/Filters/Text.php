@@ -77,8 +77,6 @@ class Text extends Filter
 	}
 
 
-	/**********************************************************************************************/
-
 	public function getSuggestionLimit(): int
 	{
 		return $this->suggestionLimit;

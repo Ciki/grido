@@ -27,15 +27,14 @@ use Nette\SmartObject;
  * @property-read int $count
  * @property-read array $data
  */
-/*final*/ class NetteDatabase implements IDataSource
+/* final */ class NetteDatabase implements IDataSource
 {
 	use SmartObject;
 
 
 	public function __construct(
-		protected Selection $selection
-	) {
-	}
+		protected Selection $selection,
+	) {}
 
 
 	public function getSelection(): Selection

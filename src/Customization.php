@@ -26,6 +26,7 @@ use Nette\SmartObject;
 final class Customization
 {
 	use SmartObject;
+
 	public const string TEMPLATE_DEFAULT = 'default';
 	public const string TEMPLATE_BOOTSTRAP = 'bootstrap';
 
@@ -37,9 +38,8 @@ final class Customization
 
 
 	public function __construct(
-		protected Grid $grid
-	) {
-	}
+		protected Grid $grid,
+	) {}
 
 
 	public function setButtonClass(string|array $class): static

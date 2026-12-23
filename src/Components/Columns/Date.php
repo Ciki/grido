@@ -13,17 +13,17 @@ declare(strict_types=1);
 
 namespace Grido\Components\Columns;
 
-use Override;
 use DateTimeInterface;
 use Grido\Grid;
 use Latte\Runtime\HtmlHelpers;
+use Override;
 
 /**
  * Date column.
  *
  * @property string $dateFormat
  */
-/*final*/ class Date extends Editable
+/* final */ class Date extends Editable
 {
 	public const string FORMAT_TEXT = 'd M Y';
 	public const string FORMAT_DATE = 'd.m.Y';
@@ -34,7 +34,7 @@ use Latte\Runtime\HtmlHelpers;
 		Grid $grid,
 		string $name,
 		string $label,
-		protected string $dateFormat = self::FORMAT_DATE
+		protected string $dateFormat = self::FORMAT_DATE,
 	) {
 		parent::__construct($grid, $name, $label);
 	}

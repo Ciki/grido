@@ -33,7 +33,7 @@ final class Select extends Filter
 		string $name,
 		string $label,
 		?array $items = null,
-		private readonly bool $multiple = false
+		private readonly bool $multiple = false,
 	) {
 		parent::__construct($grid, $name, $label);
 

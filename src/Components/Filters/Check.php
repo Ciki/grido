@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace Grido\Components\Filters;
 
-use Override;
 use Nette\Forms\Controls\Checkbox;
+use Override;
 
 /**
  * Check box filter.

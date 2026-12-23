@@ -72,9 +72,6 @@ abstract class Filter extends Component
 	}
 
 
-	/**********************************************************************************************/
-
-
 	/**
 	 * Map to database column.
 	 * @throws Exception
@@ -139,9 +136,6 @@ abstract class Filter extends Component
 	}
 
 
-	/**********************************************************************************************/
-
-
 	/**
 	 * @internal
 	 */
@@ -150,7 +144,7 @@ abstract class Filter extends Component
 		if (empty($this->column)) {
 			$column = $this->getName();
 			if ($columnComponent = $this->grid->getColumn($column, false)) {
-				$column = $columnComponent->column; //use db column from column compoment
+				$column = $columnComponent->column; // use db column from column compoment
 			}
 
 			$this->setColumn($column);
@@ -209,7 +203,7 @@ abstract class Filter extends Component
 	public function __getCondition(mixed $value): ?Condition
 	{
 		if ($value === '' || $value === null) {
-			return null; //skip
+			return null; // skip
 		}
 
 		$condition = $this->getCondition();
@@ -224,7 +218,7 @@ abstract class Filter extends Component
 			$condition = $condition[$value] ?? Condition::setupEmpty();
 		}
 
-		if (is_array($condition)) { //for user-defined condition by array or callback
+		if (is_array($condition)) { // for user-defined condition by array or callback
 			$condition = Condition::setupFromArray($condition);
 		} elseif ($condition !== null && !$condition instanceof Condition) {
 			$type = gettype($condition);
@@ -233,9 +227,6 @@ abstract class Filter extends Component
 
 		return $condition;
 	}
-
-
-	/**********************************************************************************************/
 
 
 	/**

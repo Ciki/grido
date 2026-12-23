@@ -13,10 +13,10 @@ declare(strict_types=1);
 
 namespace Grido\Components\Filters;
 
-use Override;
 use DateTime;
 use Exception;
 use Nette\Forms\Controls\TextInput;
+use Override;
 
 /**
  * Date input filter.
@@ -78,7 +78,7 @@ final class Date extends Text
 	public function __getCondition(mixed $value): ?Condition
 	{
 		if ($value === '' || $value === null) {
-			return null; //skip
+			return null; // skip
 		}
 
 		$condition = $this->condition;

@@ -13,16 +13,16 @@ declare(strict_types=1);
 
 namespace Grido\Components\Columns;
 
-use Override;
 use Grido\Grid;
 use Nette\Utils\Strings;
+use Override;
 
 /**
  * Number column.
  *
  * @property array $numberFormat
  */
-/*final*/ class Number extends Editable
+/* final */ class Number extends Editable
 {
 	protected array $numberFormat = [
 		self::NUMBER_FORMAT_DECIMALS => null,

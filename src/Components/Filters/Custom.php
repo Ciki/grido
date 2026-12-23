@@ -29,7 +29,7 @@ final class Custom extends Filter
 		Grid $grid,
 		string $name,
 		string $label,
-		protected BaseControl $formControl
+		protected BaseControl $formControl,
 	) {
 		parent::__construct($grid, $name, $label);
 	}

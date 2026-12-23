@@ -13,18 +13,18 @@ declare(strict_types=1);
 
 namespace Grido\Components\Filters;
 
-use Override;
 use DateTime;
 use Exception;
 use Nette\Forms\Controls\TextInput;
 use Nette\Utils\Strings;
+use Override;
 
 /**
  * Date-range input filter.
  *
  * @property string $mask
  */
-final class DateRange extends Text //Date
+final class DateRange extends Text // Date
 {
 	protected mixed $condition = 'BETWEEN ? AND ?';
 
@@ -101,7 +101,7 @@ final class DateRange extends Text //Date
 	public function __getCondition(mixed $value): ?Condition
 	{
 		if ($value === '' || $value === null) {
-			return null; //skip
+			return null; // skip
 		}
 
 		if ($this->where === null && is_string($this->condition)) {
@@ -109,7 +109,7 @@ final class DateRange extends Text //Date
 			$from = DateTime::createFromFormat($this->dateFormatInput, trim((string) $from));
 			$to = DateTime::createFromFormat($this->dateFormatInput, trim((string) $to));
 
-			if ($to && !Strings::match($this->dateFormatInput, '/G|H/i')) { //input format haven't got hour option
+			if ($to && !Strings::match($this->dateFormatInput, '/G|H/i')) { // input format haven't got hour option
 				\str_contains($this->dateFormatOutput[1], 'G') || \str_contains($this->dateFormatOutput[1], 'H')
 					? $to->setTime(23, 59, 59)
 					: $to->setTime(11, 59, 59);

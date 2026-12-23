@@ -13,13 +13,13 @@ declare(strict_types=1);
 
 namespace Grido\Components\Columns;
 
-use Override;
 use Nette\Utils\Html;
+use Override;
 
 /**
  * Email column.
  */
-/*final*/ class Email extends Link
+/* final */ class Email extends Link
 {
 	#[Override]
 	protected function formatHref(string $value): string

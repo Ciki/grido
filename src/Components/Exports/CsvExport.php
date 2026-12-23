@@ -12,7 +12,7 @@ final class CsvExport extends BaseExport
 	/** @deprecated */
 	public const string CSV_ID = 'csv';
 
-	/** @type string */
+	/** @var string */
 	public const string NEW_LINE = "\n";
 	public const string DELIMITER = "\t"; // tabulator (in UTF-16LE only) enables MS Excel to automatically format data into columns (comma nor ; does not) https://gitlab.com/Ciki/uiad/-/issues/575
 

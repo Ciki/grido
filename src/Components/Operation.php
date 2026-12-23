@@ -64,7 +64,7 @@ final class Operation extends Component
 		$this->grid->onRender[] = function (Grid $grid) use ($operation, $message): void {
 			$grid['form'][self::ID][self::ID]->getControlPrototype()->setAttribute(
 				"data-grido-confirm-{$operation}",
-				$message
+				$message,
 			);
 		};
 
@@ -79,8 +79,6 @@ final class Operation extends Component
 	}
 
 
-	/*	 * ******************************************************************************************* */
-
 	public function getPrimaryKey(): string
 	{
 		if ($this->primaryKey === null) {
@@ -89,9 +87,6 @@ final class Operation extends Component
 
 		return $this->primaryKey;
 	}
-
-
-	/*	 * ******************************************************************************************* */
 
 
 	/**
@@ -155,7 +150,7 @@ final class Operation extends Component
 			} catch (\Exception) {
 				throw new Exception(
 					'You should define some else primary key via $grid->setPrimaryKey() ' .
-						"because currently defined '{$primaryKey}' key is not suitable for operation feature."
+						"because currently defined '{$primaryKey}' key is not suitable for operation feature.",
 				);
 			}
 		}

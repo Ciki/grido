@@ -30,15 +30,14 @@ use Nette\Utils\Strings;
  * @property-read array $data
  * @property-read int $count
  */
-/*final*/ class ArraySource implements IDataSource
+/* final */ class ArraySource implements IDataSource
 {
 	use SmartObject;
 
 
 	public function __construct(
-		protected array $data
-	) {
-	}
+		protected array $data,
+	) {}
 
 
 	public function getCount(): int

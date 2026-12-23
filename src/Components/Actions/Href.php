@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace Grido\Components\Actions;
 
-use Override;
 use Grido\Grid;
 use Nette\Utils\Html;
+use Override;
 
 /**
  * Href action.
@@ -39,7 +39,7 @@ final class Href extends Action
 		string $name,
 		string $label,
 		protected ?string $destination = null,
-		protected array $arguments = []
+		protected array $arguments = [],
 	) {
 		parent::__construct($grid, $name, $label);
 	}
@@ -50,9 +50,6 @@ final class Href extends Action
 		$this->customHref = $callback;
 		return $this;
 	}
-
-
-	/**********************************************************************************************/
 
 
 	/**

@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace Grido\Components\Filters;
 
-use Override;
 use Exception;
 use Nette\Forms\Controls\TextInput;
+use Override;
 
 /**
  * Number input filter.

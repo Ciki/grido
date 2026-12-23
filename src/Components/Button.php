@@ -45,7 +45,7 @@ final class Button extends Component
 		string $name,
 		?string $label = null,
 		protected ?string $destination = null,
-		protected array $arguments = []
+		protected array $arguments = [],
 	) {
 		$this->label = (string) $label;
 
@@ -80,9 +80,6 @@ final class Button extends Component
 		$this->elementPrototype = $elementPrototype;
 		return $this;
 	}
-
-
-	/*	 * ******************************************************************************************* */
 
 
 	/**
@@ -157,9 +154,6 @@ final class Button extends Component
 	{
 		return $this->arguments;
 	}
-
-
-	/*	 * ******************************************************************************************* */
 
 
 	/**

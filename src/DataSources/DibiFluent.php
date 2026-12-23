@@ -29,7 +29,7 @@ use Nette\SmartObject;
  * @property-read int $count
  * @property-read array $data
  */
-/*final*/ class DibiFluent implements IDataSource
+/* final */ class DibiFluent implements IDataSource
 {
 	use SmartObject;
 
@@ -39,9 +39,8 @@ use Nette\SmartObject;
 
 
 	public function __construct(
-		protected Fluent $fluent
-	) {
-	}
+		protected Fluent $fluent,
+	) {}
 
 
 	public function getFluent(): Fluent

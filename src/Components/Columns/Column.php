@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Grido\Components\Columns;
 
 use Closure;
-use Override;
 use Grido\Components\Component;
 use Grido\Components\Filters\Check;
 use Grido\Components\Filters\Custom;
@@ -29,6 +28,7 @@ use Grido\Helpers;
 use Latte\Runtime\HtmlHelpers;
 use Nette\Forms\Control;
 use Nette\Utils\Html;
+use Override;
 
 /**
  * Column grid.
@@ -100,7 +100,7 @@ abstract class Column extends Component
 	 */
 	public function setReplacement(array $replacement, bool $translate = true): static
 	{
-		$this->replacements = $this->replacements + $replacement;
+		$this->replacements += $replacement;
 		$this->translateReplacements = $translate;
 		return $this;
 	}
@@ -148,13 +148,11 @@ abstract class Column extends Component
 	}
 
 
-	/**********************************************************************************************/
-
 	public function getCellPrototype(mixed $row = null): Html
 	{
 		$td = $this->cellPrototype;
 
-		if ($td === null) { //cache
+		if ($td === null) { // cache
 			$td = $this->cellPrototype = Html::el('td')
 				->setClass(['grid-cell-' . $this->getName()]);
 		}
@@ -241,9 +239,6 @@ abstract class Column extends Component
 	}
 
 
-	/**********************************************************************************************/
-
-
 	/**
 	 * @internal
 	 */
@@ -260,9 +255,6 @@ abstract class Column extends Component
 	{
 		return (bool) $this->grid->getFilter($this->getName(), false);
 	}
-
-
-	/**********************************************************************************************/
 
 
 	/**
@@ -342,7 +334,7 @@ abstract class Column extends Component
 	}
 
 
-	/******************************* Aliases for filters ******************************************/
+	/* Aliases for filters */
 
 	public function setFilterText(): Text
 	{
