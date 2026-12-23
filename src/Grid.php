@@ -204,8 +204,9 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 
 
 	/**
-	 * The locale whose collation sorts the texts of the columns with replacements and the rows of an array model,
-	 * e.g. sk_SK puts Č between C and D; the default locale of intl otherwise.
+	 * The locale whose collation sorts the strings of an array model, its columns with replacements by the text they
+	 * show included, e.g. sk_SK puts Č between C and D; the default locale of intl otherwise. An SQL model keeps
+	 * the collation of the database.
 	 */
 	public function setSortLocale(string $locale): static
 	{

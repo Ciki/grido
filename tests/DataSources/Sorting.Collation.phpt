@@ -85,6 +85,15 @@ test('a column with replacements sorts by the text it shows', function (): void 
 	$icons = $grid->addColumnText('icons', 'Icons')
 		->setReplacement([1 => Html::el('b')->setText('Yes'), 0 => Html::el('b')->setText('No')]);
 	Assert::same([0, 1], $icons->getReplacementOrder($collator));
+
+	// an escaped name sorts by the text it shows (A<B before A>B), not by its entities (A&gt;B before A&lt;B)
+	$names = $grid->addColumnText('names', 'Names')
+		->setReplacement([
+			5 => Html::el()->setText('A>B'),
+			6 => Html::el()->setText('A<B'),
+			7 => Html::el()->setText('Čestmír'),
+		]);
+	Assert::same([6, 5, 7], $names->getReplacementOrder($collator));
 });
 
 
