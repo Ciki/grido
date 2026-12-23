@@ -13,17 +13,21 @@ declare(strict_types=1);
 
 namespace Grido;
 
+use Collator;
 use Grido\Components\Actions\Action;
 use Grido\Components\Button;
 use Grido\Components\Columns\Column;
 use Grido\Components\Container;
 use Grido\Components\Filters\Filter;
 use Grido\Components\Paginator;
+use Grido\DataSources\ArraySource;
 use Grido\DataSources\IDataSource;
+use Grido\DataSources\KeyOrder;
 use Grido\DataSources\Model;
 use Grido\Translations\FileTranslator;
 use Latte\Essential\RawPhpExtension;
 use Latte\Essential\TranslatorExtension;
+use Locale;
 use Nette\Application\Attributes\Persistent;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -111,6 +115,8 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 
 	protected array $defaultSort = [];
 
+	protected ?string $sortLocale = null;
+
 	protected IDataSource|Model|null $model = null;
 
 	// total count of items
@@ -148,6 +154,7 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 	public function setModel(mixed $model, bool $forceWrapper = false): static
 	{
 		$this->model = ($model instanceof IDataSource && $forceWrapper === false) ? $model : new Model($model);
+		$this->applySortLocale();
 
 		return $this;
 	}
@@ -193,6 +200,28 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 		}
 
 		return $this;
+	}
+
+
+	/**
+	 * The locale whose collation sorts the texts of the columns with replacements and the rows of an array model,
+	 * e.g. sk_SK puts Č between C and D; the default locale of intl otherwise.
+	 */
+	public function setSortLocale(string $locale): static
+	{
+		$this->sortLocale = $locale;
+		$this->applySortLocale();
+		return $this;
+	}
+
+
+	/** An array model sorts and suggests by the grid's locale - also in a suggestion signal, which sorts nothing. */
+	private function applySortLocale(): void
+	{
+		$source = $this->model instanceof Model ? $this->model->getDataSource() : $this->model;
+		if ($this->sortLocale !== null && $source instanceof ArraySource) {
+			$source->setLocale($this->sortLocale);
+		}
 	}
 
 
@@ -872,6 +901,11 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 	protected function applySorting(): void
 	{
 		$sort = [];
+		$locale = $this->sortLocale ?? Locale::getDefault();
+		$collator = null;
+		$model = $this->getModel();
+		$source = $model instanceof Model ? $model->getDataSource() : $model;
+		$isArray = $source instanceof ArraySource;
 		$this->sort = $this->sort ?: $this->defaultSort;
 
 		foreach ($this->sort as $column => $dir) {
@@ -900,11 +934,17 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 				break;
 			}
 
-			$sort[$component ? $component->column : $column] = $dir === Column::ORDER_ASC ? 'ASC' : 'DESC';
+			$direction = $dir === Column::ORDER_ASC ? 'ASC' : 'DESC';
+			// a column with replacements over an array sorts by the text it shows; an SQL source keeps sorting by the
+			// values - ORDER BY FIELD() would never use an index
+			$order = $isArray ? $component?->getReplacementOrder($collator ??= new Collator($locale)) : null;
+			$sort[$component ? $component->column : $column] = $order === null
+				? $direction
+				: new KeyOrder($order, $direction === 'DESC');
 		}
 
 		if (!empty($sort)) {
-			$this->getModel()->sort($sort);
+			$model->sort($sort);
 		}
 	}
 

@@ -13,10 +13,12 @@ declare(strict_types=1);
 
 namespace Grido\DataSources;
 
+use Collator;
 use DateTimeInterface;
 use Grido\Components\Filters\Condition;
 use Grido\Exception;
 use Latte\Runtime\HtmlHelpers;
+use Locale;
 use Nette\SmartObject;
 use Nette\Utils\Strings;
 
@@ -25,7 +27,8 @@ use Nette\Utils\Strings;
  *
  * Filtering and sorting work on the PHP values like the SQL sources do: null first, numbers as numbers, dates
  * (DateTimeInterface, or a date string compared with one) by their timestamp, the rest as strings. LIKE sees a date
- * as 'Y-m-d H:i:s' in its own time zone.
+ * as 'Y-m-d H:i:s' in its own time zone. Sorting and suggestions order strings by the collation of the locale
+ * (setLocale(), the default locale of intl otherwise), filters compare them byte by byte.
  *
  * @property-read array $data
  * @property-read int $count
@@ -34,10 +37,22 @@ use Nette\Utils\Strings;
 {
 	use SmartObject;
 
+	private ?Collator $collator = null;
+
 
 	public function __construct(
 		protected array $data,
 	) {}
+
+
+	/**
+	 * The locale whose collation sorts the strings, e.g. sk_SK puts Č between C and D.
+	 */
+	public function setLocale(string $locale): static
+	{
+		$this->collator = new Collator($locale);
+		return $this;
+	}
 
 
 	public function getCount(): int
@@ -68,19 +83,29 @@ use Nette\Utils\Strings;
 
 
 	/**
-	 * @param array<string, string> $sorting column => ASC|DESC, the first column has the highest priority
+	 * @param array<string, string|KeyOrder> $sorting column => ASC|DESC, or the order of the column's values; the
+	 *        first column has the highest priority
 	 */
 	public function sort(array $sorting): void
 	{
-		$directions = [];
+		$directions = $positions = [];
 		foreach ($sorting as $column => $direction) {
+			if ($direction instanceof KeyOrder) {
+				$positions[$column] = array_flip(array_map('strval', $direction->keys));
+				$direction = $direction->getDirection();
+			}
 			$directions[$column] = strtoupper($direction) === 'DESC' ? -1 : 1;
 		}
 
 		// usort is stable - rows equal in every sorted column keep their order
-		usort($this->data, function (mixed $a, mixed $b) use ($directions): int {
+		usort($this->data, function (mixed $a, mixed $b) use ($directions, $positions): int {
 			foreach ($directions as $column => $direction) {
-				$result = self::order($a[$column] ?? null, $b[$column] ?? null);
+				$valueA = $a[$column] ?? null;
+				$valueB = $b[$column] ?? null;
+				$result = isset($positions[$column])
+					? self::position($positions[$column], $valueA) <=> self::position($positions[$column], $valueB)
+					: 0;
+				$result = $result ?: $this->sortOrder($valueA, $valueB);
 				if ($result !== 0) {
 					return $result * $direction;
 				}
@@ -109,7 +134,7 @@ use Nette\Utils\Strings;
 		}
 
 		$values = array_map('strval', array_keys($values));
-		sort($values);
+		$this->getCollator()->sort($values);
 		return array_map(HtmlHelpers::escapeText(...), array_slice($values, 0, $limit));
 	}
 
@@ -215,6 +240,36 @@ use Nette\Utils\Strings;
 			}
 		}
 		return false;
+	}
+
+
+	/**
+	 * The sorting comparison: order() with the strings in the collation of the locale.
+	 */
+	private function sortOrder(mixed $a, mixed $b): int
+	{
+		if (is_string($a) && is_string($b) && !(is_numeric($a) && is_numeric($b))) {
+			return (int) $this->getCollator()->compare($a, $b);
+		}
+		return self::order($a, $b);
+	}
+
+
+	private function getCollator(): Collator
+	{
+		return $this->collator ??= new Collator(Locale::getDefault());
+	}
+
+
+	/**
+	 * The place of a value in a KeyOrder - a value outside it comes after the listed ones.
+	 * @param array<string, int> $positions value => place
+	 */
+	private static function position(array $positions, mixed $value): int
+	{
+		// the keys of the order are PHP array keys: a bool is 0 / 1, null is ''
+		$key = is_bool($value) ? (string) (int) $value : self::toText($value);
+		return $positions[$key] ?? count($positions);
 	}
 
 

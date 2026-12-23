@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Grido\Components\Columns;
 
 use Closure;
+use Collator;
 use Grido\Components\Component;
 use Grido\Components\Filters\Check;
 use Grido\Components\Filters\Custom;
@@ -297,6 +298,34 @@ abstract class Column extends Component
 			return call_user_func_array($column, [$row]);
 		}
 		throw new Exception('Column must be string or callback.');
+	}
+
+
+	/**
+	 * The replacement keys sorted by the text they show, so the column sorts by that text, not by its values; null
+	 * when the column has no replacement or one is a pattern with %value.
+	 * @return list<int|string>|null
+	 */
+	public function getReplacementOrder(Collator $collator): ?array
+	{
+		if ($this->replacements === []) {
+			return null;
+		}
+
+		$texts = [];
+		foreach ($this->replacements as $key => $replaced) {
+			if (is_scalar($replaced) && $this->translateReplacements) {
+				$replaced = $this->translate((string) $replaced);
+			}
+			$text = (string) $replaced;
+			if (str_contains($text, self::VALUE_IDENTIFIER)) {
+				return null;
+			}
+			$texts[$key] = strip_tags($text);
+		}
+
+		$collator->asort($texts);
+		return array_keys($texts);
 	}
 
 
