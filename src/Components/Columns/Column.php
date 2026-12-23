@@ -79,6 +79,9 @@ abstract class Column extends Component
 
 	protected bool $translateReplacements = true;
 
+	/** @var array<int|string, true> the keys of the replacements printed as text */
+	protected array $escapedReplacements = [];
+
 
 	public function __construct(Grid $grid, string $name, string $label)
 	{
@@ -97,10 +100,16 @@ abstract class Column extends Component
 
 
 	/**
+	 * A cell prints a string replacement as HTML; $escape prints the replacements of this call as text - names from an
+	 * outside source - in the cell, the export and the sorting alike. An Html replacement (an icon) is printed as it is
+	 * either way. $translate applies to all the column's replacements, the last call's value wins.
 	 * @param array $replacement array('pattern' => 'replacement')
 	 */
-	public function setReplacement(array $replacement, bool $translate = true): static
+	public function setReplacement(array $replacement, bool $translate = true, bool $escape = false): static
 	{
+		if ($escape) {
+			$this->escapedReplacements += array_fill_keys(array_keys(array_diff_key($replacement, $this->replacements)), true);
+		}
 		$this->replacements += $replacement;
 		$this->translateReplacements = $translate;
 		return $this;
@@ -282,7 +291,9 @@ abstract class Column extends Component
 		}
 
 		$value = $this->getValue($row);
-		return strip_tags((string) $this->applyReplacement($value));
+		$replaced = (string) $this->applyReplacement($value);
+		// a replacement printed as text is the plain text already, stripping would cut a name like Bob <bob@x.sk>
+		return $this->isEscapedReplacement($value) ? $replaced : strip_tags($replaced);
 	}
 
 
@@ -321,8 +332,11 @@ abstract class Column extends Component
 			if (str_contains($text, self::VALUE_IDENTIFIER)) {
 				return null;
 			}
-			// the text a reader sees: an escaped name sorts as A<B, not as A&lt;B
-			$texts[$key] = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+			// the text a reader sees: a replacement printed as text is it already; markup is stripped, an escaped Html
+			// name sorts as A<B, not as A&lt;B
+			$texts[$key] = isset($this->escapedReplacements[$key]) && is_string($replaced)
+				? $text
+				: html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 		}
 
 		$collator->asort($texts);
@@ -330,18 +344,33 @@ abstract class Column extends Component
 	}
 
 
-	protected function applyReplacement(mixed $value): mixed
+	/**
+	 * Whether the value is replaced by a string printed as text.
+	 */
+	protected function isEscapedReplacement(mixed $value): bool
 	{
-		if (!is_scalar($value) && $value !== null) {
+		$key = self::replacementKey($value);
+		return $key !== null && isset($this->escapedReplacements[$key]) && is_string($this->replacements[$key] ?? null);
+	}
+
+
+	/**
+	 * @param bool $html the value goes to a cell, so a replacement set to be escaped is escaped
+	 */
+	protected function applyReplacement(mixed $value, bool $html = false): mixed
+	{
+		$key = self::replacementKey($value);
+		if ($key === null) {
 			return $value;
 		}
 
-		// a bool is a PHP array key 0 / 1 ([true => 'Yes', false => 'No']), null the key ''
-		$key = is_bool($value) ? (int) $value : (string) $value;
 		if (isset($this->replacements[$key])) {
 			$replaced = $this->replacements[$key];
 			if (is_scalar($replaced) && $this->translateReplacements) {
 				$replaced = $this->translate($replaced);
+			}
+			if ($html && isset($this->escapedReplacements[$key]) && is_string($replaced)) {
+				$replaced = HtmlHelpers::escapeText($replaced);
 			}
 
 			// a replacement may be Html (an icon) - only a string one takes the value in place of %value
@@ -354,13 +383,26 @@ abstract class Column extends Component
 	}
 
 
+	/**
+	 * The key of the value's replacement: a bool is a PHP array key 0 / 1 ([true => 'Yes', false => 'No']), null the key
+	 * ''; null when the value cannot be replaced (an object).
+	 */
+	private static function replacementKey(mixed $value): ?string
+	{
+		if (!is_scalar($value) && $value !== null) {
+			return null;
+		}
+		return is_bool($value) ? (string) (int) $value : (string) $value;
+	}
+
+
 	protected function formatValue(mixed $value): mixed
 	{
 		$value = is_string($value)
 			? HtmlHelpers::escapeText($value)
 			: $value;
 
-		return $this->applyReplacement($value);
+		return $this->applyReplacement($value, html: true);
 	}
 
 

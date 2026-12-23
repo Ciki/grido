@@ -94,6 +94,11 @@ test('a column with replacements sorts by the text it shows', function (): void 
 			7 => Html::el()->setText('Čestmír'),
 		]);
 	Assert::same([6, 5, 7], $names->getReplacementOrder($collator));
+
+	// a replacement printed as text sorts by the text as it is - no markup to strip, no entities to decode
+	$texts = $grid->addColumnText('texts', 'Texts')
+		->setReplacement([1 => 'Bo<b>Z', 2 => 'BoA', 3 => 'Ann &lt;Zed&gt;', 4 => 'Ann &a'], false, true);
+	Assert::same([4, 3, 1, 2], $texts->getReplacementOrder($collator));
 });
 
 

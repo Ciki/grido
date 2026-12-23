@@ -53,6 +53,42 @@ class ColumnTest extends \Tester\TestCase
         Assert::same('žena', $column->render(['column' => 'f']));
     }
 
+    function testSetReplacementEscaped()
+    {
+        $grid = Helper::attachedGrid();
+        $html = \Nette\Utils\Html::el('b')->setText('icon');
+        $names = [5 => '<b>A & B</b>', 6 => $html, 7 => '<i>%value</i> km'];
+
+        // a string replacement is printed as HTML by default
+        $raw = $grid->addColumnText('raw', 'Raw')->setReplacement($names, FALSE);
+        Assert::same('<b>A & B</b>', $raw->render(['raw' => 5]));
+
+        // escaped it is printed as text, an Html one stays as it is, a %value pattern takes the escaped value
+        $escaped = $grid->addColumnText('escaped', 'Escaped')->setReplacement($names, FALSE, TRUE);
+        Assert::same('&lt;b&gt;A &amp; B&lt;/b&gt;', $escaped->render(['escaped' => 5]));
+        Assert::same($html, $escaped->render(['escaped' => 6]));
+        Assert::same('&lt;i&gt;7&lt;/i&gt; km', $escaped->render(['escaped' => '7']));
+        // an export takes the text as it is, nothing stripped
+        Assert::same('<b>A & B</b>', $escaped->renderExport(['escaped' => 5]));
+        $email = $grid->addColumnText('email', 'Email')->setReplacement([1 => 'Bob <bob@x.sk>'], FALSE, TRUE);
+        Assert::same('Bob <bob@x.sk>', $email->renderExport(['email' => 1]));
+
+        // a later call without escaping leaves the escaped replacements escaped
+        $escaped->setReplacement(['' => '<i>none</i>'], FALSE);
+        Assert::same('&lt;b&gt;A &amp; B&lt;/b&gt;', $escaped->render(['escaped' => 5]));
+        Assert::same('<i>none</i>', $escaped->render(['escaped' => NULL]));
+
+        // translated first, then escaped
+        $grid->translator = new FileTranslator('cs', ['name' => 'R&D']);
+        $translated = $grid->addColumnText('translated', 'Translated')->setReplacement(['n' => 'name'], TRUE, TRUE);
+        Assert::same('R&amp;D', $translated->render(['translated' => 'n']));
+
+        // a date column escapes too
+        $date = $grid->addColumnDate('date', 'Date')->setReplacement(['' => '<none>'], FALSE, TRUE);
+        Assert::same('&lt;none&gt;', $date->render(['date' => NULL]));
+        Assert::same('<none>', $date->renderExport(['date' => NULL]));
+    }
+
     function testSetColumn()
     {
         $grid = Helper::attachedGrid();

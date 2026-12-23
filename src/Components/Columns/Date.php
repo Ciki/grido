@@ -57,10 +57,10 @@ use Override;
 	protected function formatValue(mixed $value): mixed
 	{
 		if ($value === null || is_bool($value)) {
-			return $this->applyReplacement($value);
+			return $this->applyReplacement($value, html: true);
 		} elseif (is_scalar($value)) {
 			$value = HtmlHelpers::escapeText($value);
-			$replaced = $this->applyReplacement($value);
+			$replaced = $this->applyReplacement($value, html: true);
 			if ($value !== $replaced && is_scalar($replaced)) {
 				return $replaced;
 			}
@@ -87,6 +87,7 @@ use Override;
 		}
 
 		$value = $this->getValue($row);
-		return $this->formatValue($value);
+		// a replacement printed as text goes to the export as it is, not escaped for a cell
+		return $this->isEscapedReplacement($value) ? $this->applyReplacement($value) : $this->formatValue($value);
 	}
 }
